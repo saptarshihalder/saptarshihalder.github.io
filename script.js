@@ -7,6 +7,57 @@ const quotes = [
   ["The lone and level sands stretch far away.", "Percy Bysshe Shelley"],
   ["Here lies one whose name was writ in water.", "John Keats"],
   ["Parting is all we know of heaven, and all we need of hell.", "Emily Dickinson"],
+  ["Do not take pride in your past if your past would be ashamed of who you have become.", ""],
+  ["Death is the mother of beauty.", "Wallace Stevens"],
+  ["Nothing gold can stay.", "Robert Frost"],
+  ["I have been one acquainted with the night.", "Robert Frost"],
+  ["Do not go gentle into that good night.", "Dylan Thomas"],
+  ["April is the cruellest month.", "T. S. Eliot"],
+  ["I have measured out my life with coffee spoons.", "T. S. Eliot"],
+  ["This is the way the world ends, not with a bang but a whimper.", "T. S. Eliot"],
+  ["The art of losing isn't hard to master.", "Elizabeth Bishop"],
+  ["Because I could not stop for Death, he kindly stopped for me.", "Emily Dickinson"],
+  ["One need not be a chamber to be haunted.", "Emily Dickinson"],
+  ["My candle burns at both ends; it will not last the night.", "Edna St. Vincent Millay"],
+  ["I am not resigned to the shutting away of loving hearts in the hard ground.", "Edna St. Vincent Millay"],
+  ["The moving finger writes; and, having writ, moves on.", "Omar Khayyam"],
+  ["Where are the songs of Spring? Ay, where are they?", "John Keats"],
+  ["Our sweetest songs are those that tell of saddest thought.", "Percy Bysshe Shelley"],
+  ["I fall upon the thorns of life! I bleed!", "Percy Bysshe Shelley"],
+  ["Look on my works, ye Mighty, and despair!", "Percy Bysshe Shelley"],
+  ["We are such stuff as dreams are made on, and our little life is rounded with a sleep.", "William Shakespeare"],
+  ["Life's but a walking shadow.", "William Shakespeare"],
+  ["Golden lads and girls all must, as chimney-sweepers, come to dust.", "William Shakespeare"],
+  ["The rest is silence.", "William Shakespeare"],
+  ["So we beat on, boats against the current, borne back ceaselessly into the past.", "F. Scott Fitzgerald"],
+  ["There is no greater sorrow than to recall happiness in times of misery.", "Dante Alighieri"],
+  ["In the middle of the journey of our life I found myself within a dark wood.", "Dante Alighieri"],
+  ["Of all sad words of tongue or pen, the saddest are these: it might have been.", "John Greenleaf Whittier"],
+  ["Into each life some rain must fall.", "Henry Wadsworth Longfellow"],
+  ["Where ignorant armies clash by night.", "Matthew Arnold"],
+  ["Break, break, break, on thy cold gray stones, O Sea!", "Alfred Tennyson"],
+  ["'Tis better to have loved and lost than never to have loved at all.", "Alfred Tennyson"],
+  ["Quoth the Raven, 'Nevermore.'", "Edgar Allan Poe"],
+  ["All that we see or seem is but a dream within a dream.", "Edgar Allan Poe"],
+  ["The world is too much with us.", "William Wordsworth"],
+  ["Though nothing can bring back the hour of splendour in the grass.", "William Wordsworth"],
+  ["Remember me when I am gone away, gone far away into the silent land.", "Christina Rossetti"],
+  ["Things fall apart; the centre cannot hold.", "W. B. Yeats"],
+  ["Stop all the clocks, cut off the telephone.", "W. H. Auden"],
+  ["He was my North, my South, my East and West.", "W. H. Auden"],
+  ["They are not long, the weeping and the laughter.", "Ernest Dowson"],
+  ["I have forgot much, Cynara! gone with the wind.", "Ernest Dowson"],
+  ["Each man kills the thing he loves.", "Oscar Wilde"],
+  ["We are all in the gutter, but some of us are looking at the stars.", "Oscar Wilde"],
+  ["Mother died today. Or maybe yesterday, I can't be sure.", "Albert Camus"],
+  ["Dying is an art, like everything else.", "Sylvia Plath"],
+  ["Is there no way out of the mind?", "Sylvia Plath"],
+  ["Love knows not its own depth until the hour of separation.", "Kahlil Gibran"],
+  ["The deeper that sorrow carves into your being, the more joy you can contain.", "Kahlil Gibran"],
+  ["Never send to know for whom the bell tolls; it tolls for thee.", "John Donne"],
+  ["Death, be not proud.", "John Donne"],
+  ["Unable are the Loved to die, for Love is Immortality.", "Emily Dickinson"],
+  ["Full fathom five thy father lies.", "William Shakespeare"],
 ];
 
 const home = "/home/";
@@ -19,9 +70,16 @@ const start = performance.now();
 let leaving = false;
 let lastFrame = -1;
 
-const [line, author] = quotes[Math.floor(Math.random() * quotes.length)];
+let last = -1;
+try { last = Number(localStorage.getItem("quote") ?? -1); } catch {}
+let pick = Math.floor(Math.random() * (last >= 0 ? quotes.length - 1 : quotes.length));
+if (last >= 0 && pick >= last) pick += 1;
+try { localStorage.setItem("quote", pick); } catch {}
+const [line, author] = quotes[pick];
+const caption = document.querySelector("figcaption");
 document.querySelector("blockquote p").textContent = line;
-document.querySelector("figcaption").textContent = author;
+caption.textContent = author;
+caption.hidden = !author;
 
 function reach([x, y], angle, length) {
   return [x + Math.sin(angle) * length, y + Math.cos(angle) * length];
