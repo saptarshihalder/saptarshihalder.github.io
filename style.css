@@ -1,20 +1,6 @@
-@font-face {
-  font-family: "SadSap";
-  src: url("/home/fonts/SadSap-Light.woff2") format("woff2");
-  font-weight: 300;
-  font-display: block;
-}
-
-@font-face {
-  font-family: "IBM Plex Mono";
-  src: url("/home/fonts/IBMPlexMono-400.woff2") format("woff2");
-  font-weight: 400;
-  font-display: block;
-}
-
 html {
   height: 100%;
-  background: radial-gradient(60rem 40rem at 50% 30%, #1b1c20, transparent) #121316;
+  background: radial-gradient(50rem 34rem at 60% 26%, #17161b, transparent) #0e0f13;
 }
 
 body {
@@ -24,9 +10,9 @@ body {
   margin: 0;
   padding: 1.5rem;
   box-sizing: border-box;
-  color: #8b8d90;
-  font: .8rem/1.8 "IBM Plex Mono", "Courier New", monospace;
-  transition: opacity .6s ease;
+  color: #a89a85;
+  font: 1rem/1.6 "Cormorant Garamond", "EB Garamond", Garamond, Georgia, serif;
+  transition: opacity .8s ease;
 }
 
 body.leaving { opacity: 0; }
@@ -34,59 +20,142 @@ body.leaving { opacity: 0; }
 main {
   display: grid;
   justify-items: center;
-  gap: 1.6rem;
+  gap: 1.4rem;
+  width: 100%;
   cursor: pointer;
 }
 
-canvas {
-  width: 120px;
-  height: 144px;
-  image-rendering: pixelated;
+.scene {
+  width: min(94vw, 34rem);
+  height: auto;
+  overflow: visible;
+  opacity: 0;
+  animation: dawn 2s ease forwards;
+}
+
+.tree {
+  transform-box: view-box;
+  transform-origin: 54px 210px;
+  animation: sway 7s ease-in-out infinite;
+}
+
+.halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe 6s ease-in-out infinite;
+}
+
+.cloud { animation: drift 26s ease-in-out infinite alternate; }
+.cloud.b { animation-duration: 34s; animation-delay: -12s; }
+.cloud.c { animation-duration: 30s; animation-delay: -20s; animation-direction: alternate-reverse; }
+.clouds { opacity: .85; }
+
+.glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flicker 3.2s steps(1) infinite, breathe 2.6s ease-in-out infinite;
+}
+
+.pool { animation: flicker 3.2s steps(1) infinite; }
+.flame { animation: flame 2.2s ease-in-out infinite; }
+
+.stars circle { animation: twinkle 4s ease-in-out infinite; }
+
+.grass path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: blow 4s ease-in-out infinite;
 }
 
 .steps {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-top: -.4rem;
+  gap: 10px;
+  margin-top: -.6rem;
 }
 
 .steps i {
   width: 6px;
   height: 6px;
-  background: #3e4044;
+  background: #3b3634;
+  transition: background .6s ease;
 }
 
-.steps i.lit {
-  width: 9px;
-  height: 9px;
-  background: #b9bbbe;
-}
+.steps i.lit { background: #e6d5b4; }
 
 figure {
-  max-width: 26rem;
-  margin: 1rem 0 0;
+  max-width: 30rem;
+  margin: .8rem 0 0;
   text-align: center;
   opacity: 0;
-  animation: surface 2.4s ease .5s forwards;
+  animation: surface 2.4s ease .8s forwards;
 }
 
 blockquote {
   margin: 0;
-  color: #b0b2b4;
-  font: 300 clamp(1.25rem, 4.5vw, 1.6rem)/1.35 "SadSap", "Arial Narrow", sans-serif;
+  color: #e3d2b2;
+  font: italic 400 clamp(1.2rem, 4.6vw, 1.55rem)/1.4 "Cormorant Garamond", "EB Garamond", Garamond, Georgia, serif;
+  letter-spacing: .04em;
   text-transform: lowercase;
+  text-shadow: 0 0 18px rgba(230, 200, 150, .18);
 }
 
 blockquote p { margin: 0; }
 
 figcaption {
-  margin-top: .9rem;
-  color: #6f7175;
-  letter-spacing: .06em;
+  margin-top: .8rem;
+  font-size: .95rem;
+  letter-spacing: .22em;
 }
 
-noscript a { color: #b0b2b4; }
+figcaption::before { content: "— "; }
+
+noscript a { color: #e3d2b2; }
+
+@keyframes dawn { to { opacity: 1; } }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(-.6deg); }
+  50% { transform: rotate(1deg); }
+}
+
+@keyframes breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+@keyframes drift {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(18px); }
+}
+
+@keyframes flicker {
+  0% { opacity: 1; }
+  13% { opacity: .82; }
+  17% { opacity: .95; }
+  41% { opacity: .78; }
+  44% { opacity: 1; }
+  67% { opacity: .88; }
+  71% { opacity: .97; }
+  89% { opacity: .84; }
+}
+
+@keyframes flame {
+  0%, 100% { opacity: 1; }
+  30% { opacity: .86; }
+  55% { opacity: .96; }
+  75% { opacity: .9; }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: .15; }
+  50% { opacity: .7; }
+}
+
+@keyframes blow {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(6deg); }
+}
 
 @keyframes surface {
   from {
@@ -101,10 +170,11 @@ noscript a { color: #b0b2b4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  figure {
+  .scene, figure {
     opacity: 1;
     animation: none;
   }
 
+  .scene *, .scene { animation: none !important; }
   body { transition: none; }
 }

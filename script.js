@@ -63,12 +63,11 @@ const quotes = [
 const home = "/home/";
 const stay = 7500;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const canvas = document.querySelector("canvas");
-const pen = canvas.getContext("2d", { willReadFrequently: true });
+const svg = "http://www.w3.org/2000/svg";
 const steps = document.querySelectorAll(".steps i");
+const leafColors = ["#7e3226", "#8f3a2b", "#a2462f", "#6c2a22"];
 const start = performance.now();
 let leaving = false;
-let lastFrame = -1;
 
 let last = -1;
 try { last = Number(localStorage.getItem("quote") ?? -1); } catch {}
@@ -81,88 +80,93 @@ document.querySelector("blockquote p").textContent = line;
 caption.textContent = author;
 caption.hidden = !author;
 
-function reach([x, y], angle, length) {
-  return [x + Math.sin(angle) * length, y + Math.cos(angle) * length];
+const random = (low, high) => low + Math.random() * (high - low);
+
+function make(tag, attributes, parent) {
+  const node = document.createElementNS(svg, tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+  parent.append(node);
+  return node;
 }
 
-function stroke(points, width, color) {
-  pen.strokeStyle = color;
-  pen.lineWidth = width;
-  pen.lineCap = "round";
-  pen.lineJoin = "round";
-  pen.beginPath();
-  pen.moveTo(...points[0]);
-  for (const point of points.slice(1)) pen.lineTo(...point);
-  pen.stroke();
-}
-
-function dot([x, y], radius, color) {
-  pen.fillStyle = color;
-  pen.beginPath();
-  pen.arc(x, y, radius, 0, Math.PI * 2);
-  pen.fill();
-}
-
-function leg(hip, phase, color) {
-  const thigh = Math.sin(phase) * 0.42;
-  const bend = (1 + Math.sin(phase - 1.2)) * 0.38;
-  const knee = reach(hip, thigh, 8);
-  const ankle = reach(knee, thigh - bend, 8);
-  stroke([hip, knee, ankle, [ankle[0] + 2.5, ankle[1]]], 3, color);
-}
-
-function arm(shoulder, phase, color) {
-  const elbow = reach(shoulder, 0.25 - Math.sin(phase) * 0.22, 5);
-  stroke([shoulder, elbow, reach(elbow, 0.05 - Math.sin(phase) * 0.18, 5)], 2.4, color);
-}
-
-function draw(cycle) {
-  const phase = cycle * Math.PI * 2;
-  const hip = [18, 30 - Math.max(0, Math.cos(phase * 2)) * 0.8];
-  const shoulder = [hip[0] + 4.5, hip[1] - 10.5];
-  const far = "#4a4c50";
-  const near = "#5f6166";
-
-  pen.clearRect(0, 0, canvas.width, canvas.height);
-  leg(hip, phase + Math.PI, far);
-  arm(shoulder, phase, far);
-  stroke([hip, [hip[0] + 0.5, hip[1] - 6], shoulder], 6, near);
-  dot([hip[0] + 2, hip[1] - 9], 4, near);
-  dot([shoulder[0] + 3, shoulder[1] + 1.5], 3.2, near);
-  leg(hip, phase, near);
-  arm(shoulder, phase + Math.PI, near);
-
-  const image = pen.getImageData(0, 0, canvas.width, canvas.height);
-  const pixels = image.data;
-  for (let i = 0; i < pixels.length; i += 4) {
-    if (pixels[i + 3] < 110) {
-      pixels[i + 3] = 0;
-      continue;
-    }
-    pixels.set(pixels[i] > 84 ? [95, 97, 102] : [74, 76, 80], i);
-    pixels[i + 3] = 255;
+const spots = [];
+const leaves = document.querySelector(".leaves");
+for (const branch of document.querySelectorAll(".branch")) {
+  const length = branch.getTotalLength();
+  const count = Math.round(length / 9);
+  for (let i = 0; i < count; i++) {
+    const point = branch.getPointAtLength(random(length * 0.35, length));
+    const x = point.x + random(-3, 3);
+    const y = point.y + random(-3, 3);
+    spots.push([x, y]);
+    make("use", {
+      href: "#leaf",
+      fill: leafColors[i % leafColors.length],
+      transform: `translate(${x} ${y}) rotate(${random(0, 360)}) scale(${random(0.8, 1.25)})`,
+    }, leaves);
   }
-  pen.putImageData(image, 0, 0);
+}
+
+const ridge = document.querySelector(".ridge");
+const grass = document.querySelector(".grass");
+const ridgeLength = ridge.getTotalLength();
+for (let i = 0; i < 46; i++) {
+  const { x, y } = ridge.getPointAtLength(random(0, ridgeLength));
+  const tall = random(4, 11);
+  const lean = random(-4, 5);
+  const blade = make("path", {
+    d: `M${x} ${y + 1}Q${x + lean * 0.3} ${y - tall * 0.6} ${x + lean} ${y - tall}`,
+    "stroke-width": random(0.5, 0.9),
+  }, grass);
+  blade.style.animationDelay = `${random(-4, 0)}s`;
+  blade.style.animationDuration = `${random(3.2, 5)}s`;
+}
+
+const stars = document.querySelector(".stars");
+for (let i = 0; i < 22; i++) {
+  const star = make("circle", {
+    cx: random(150, 355),
+    cy: random(8, 150),
+    r: random(0.3, 0.8),
+    fill: "#e8dcc4",
+    opacity: 0.3,
+  }, stars);
+  star.style.animationDelay = `${random(-4, 0)}s`;
+  star.style.animationDuration = `${random(3, 6)}s`;
+}
+
+const falling = document.querySelector(".falling");
+function drop() {
+  if (leaving) return;
+  const [x, y] = spots[Math.floor(Math.random() * spots.length)];
+  const holder = make("g", { transform: `translate(${x} ${y})` }, falling);
+  const leaf = make("use", { href: "#leaf", fill: leafColors[Math.floor(random(0, 4))] }, holder);
+  const ground = random(196, 218) - y;
+  const drift = random(18, 60);
+  const spin = random(-540, 540);
+  const frames = [];
+  for (let i = 0; i <= 10; i++) {
+    const t = i / 10;
+    frames.push({
+      transform: `translate(${drift * t + Math.sin(t * Math.PI * 3) * 6}px, ${ground * t}px) rotate(${spin * t}deg)`,
+      opacity: t < 0.1 ? t * 10 : t > 0.85 ? (1 - t) / 0.15 : 1,
+    });
+  }
+  leaf.animate(frames, { duration: random(4200, 6500), easing: "linear" }).onfinish = () => holder.remove();
+  setTimeout(drop, random(500, 1100));
 }
 
 function go() {
   if (leaving) return;
   leaving = true;
   document.body.classList.add("leaving");
-  setTimeout(() => location.replace(home), still ? 0 : 600);
+  setTimeout(() => location.replace(home), still ? 0 : 800);
 }
 
 function frame(time) {
   const elapsed = time - start;
   const step = Math.min(Math.floor(elapsed / (stay / steps.length)), steps.length - 1);
   steps.forEach((light, index) => light.classList.toggle("lit", index === step));
-
-  const tick = Math.floor(elapsed / 83);
-  if (tick !== lastFrame) {
-    lastFrame = tick;
-    draw((elapsed / 1900) % 1);
-  }
-
   if (elapsed >= stay) go();
   else requestAnimationFrame(frame);
 }
@@ -172,9 +176,9 @@ for (const eventName of ["click", "keydown"]) {
 }
 
 if (still) {
-  draw(0.15);
   steps[0].classList.add("lit");
   setTimeout(go, stay);
 } else {
+  setTimeout(drop, 600);
   requestAnimationFrame(frame);
 }
