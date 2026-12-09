@@ -49,7 +49,7 @@ const quotes = [
   ["I have forgot much, Cynara! gone with the wind.", "Ernest Dowson"],
   ["Each man kills the thing he loves.", "Oscar Wilde"],
   ["We are all in the gutter, but some of us are looking at the stars.", "Oscar Wilde"],
-  ["Mother died today. Or maybe yesterday, I can't be sure.", "Albert Camus"],
+  ["The wind breathes lonely, longing to be seen. Sometimes, the soul has days like these.", "Angie Weiland-Crosby"],
   ["Dying is an art, like everything else.", "Sylvia Plath"],
   ["Is there no way out of the mind?", "Sylvia Plath"],
   ["Love knows not its own depth until the hour of separation.", "Kahlil Gibran"],
