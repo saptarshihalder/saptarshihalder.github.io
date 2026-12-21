@@ -1,5 +1,6 @@
 const quotes = [
   ["Tears, idle tears, I know not what they mean.", "Alfred Tennyson"],
+  ["After great pain, a formal feeling comes.", "Emily Dickinson"],
   ["Better by far you should forget and smile than that you should remember and be sad.", "Christina Rossetti"],
   ["For the world's more full of weeping than you can understand.", "W. B. Yeats"],
   ["Parting is all we know of heaven, and all we need of hell.", "Emily Dickinson"],
